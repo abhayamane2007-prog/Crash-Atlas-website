@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Global Airplane Crash Analysis and Incident Reporting Platform: database design and exploratory data analysis of 5,052 recorded crashes.">
+<title>Analysis | Global Airplane Crash Analysis</title>
+<script>try{var t=localStorage.getItem("theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="wrap bar">
+    <a class="brand" href="index.html">Crash<span>Atlas</span></a>
+    <nav class="nav" id="site-nav" aria-label="Main navigation"><a href="index.html">Home</a><a href="database.html">Database</a><a href="analysis.html" aria-current="page">Analysis</a><a href="team.html">Team</a></nav>
+    <div class="tools">
+      <button class="icon-btn" id="theme-btn" type="button" aria-pressed="false">Dark mode</button>
+      <button class="icon-btn" id="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+    </div>
+  </div>
+</header>
+<main id="main">
+
+<div class="wrap page-title"><h1 style="font-size:clamp(2rem,5vw,3.2rem)">Analysis</h1>
+<p class="lead">What the crash records show, what is wrong with them, and what we did about it.</p></div>
+
+<section class="block"><div class="wrap">
+<h2>Dataset description</h2>
+<div class="grid" style="margin-bottom:1.5rem">
+<div class="card"><h3>Source</h3><p>Air Crashes Full Data, downloaded from Kaggle (aircrashesFullData.csv). It holds civilian and military crashes worldwide.</p></div>
+<div class="card"><h3>Size</h3><p><strong>5,052 rows</strong> and <strong>12 columns</strong>. Each row is one recorded crash, dated from 17 September 1908 to 1 August 2026.</p></div>
+<div class="card"><h3>Limits</h3><p>No cause, time of day, flight number, route or registration. This analysis does not try to explain why crashes happened.</p></div>
+</div>
+<div class="table-scroll"><table><caption>The 12 columns of the dataset</caption><thead><tr><th scope="col">Column</th><th scope="col">Type</th><th scope="col">Description</th></tr></thead><tbody><tr><th scope="row">Year</th><td>Integer</td><td style="white-space:normal">Year of the crash</td></tr><tr><th scope="row">Quarter</th><td>Text</td><td style="white-space:normal">Quarter of the year (Qtr 1 to Qtr 4)</td></tr><tr><th scope="row">Month</th><td>Text</td><td style="white-space:normal">Month name</td></tr><tr><th scope="row">Day</th><td>Integer</td><td style="white-space:normal">Day of the month</td></tr><tr><th scope="row">Country/Region</th><td>Text</td><td style="white-space:normal">Country or region of the crash (229 missing)</td></tr><tr><th scope="row">Aircraft Manufacturer</th><td>Text</td><td style="white-space:normal">Maker of the aircraft (632 distinct values)</td></tr><tr><th scope="row">Aircraft</th><td>Text</td><td style="white-space:normal">Aircraft model (3,544 distinct values)</td></tr><tr><th scope="row">Location</th><td>Text</td><td style="white-space:normal">Free-text location (4,188 distinct values)</td></tr><tr><th scope="row">Operator</th><td>Text</td><td style="white-space:normal">Airline or military operator (233 missing)</td></tr><tr><th scope="row">Ground</th><td>Integer</td><td style="white-space:normal">Deaths on the ground</td></tr><tr><th scope="row">Fatalities (air)</th><td>Integer</td><td style="white-space:normal">Deaths among people aboard</td></tr><tr><th scope="row">Aboard</th><td>Integer</td><td style="white-space:normal">People aboard the aircraft</td></tr></tbody></table></div>
+</div></section>
+
+<section class="block"><div class="wrap">
+<h2>Explore the data</h2>
+<p>Search the cleaned records below or filter them by quarter. The table lists the 4,537 rows that have both a country and an operator, 50 at a time. Operator names are shown as they appear in the data, so some words are still in the wrong order.</p>
+<div class="controls">
+  <label for="data-search">Search any column<input id="data-search" type="search" placeholder="Try Cessna, Peru or 1988"></label>
+  <label for="data-quarter">Quarter<select id="data-quarter"><option value="all">All quarters</option><option>Qtr 1</option><option>Qtr 2</option><option>Qtr 3</option><option>Qtr 4</option></select></label>
+  <button class="btn ghost" id="data-reset" type="button">Clear filters</button>
+  <span class="count" id="data-count" aria-live="polite"></span>
+</div>
+<div class="table-scroll"><table><caption>Cleaned crash records</caption>
+<thead><tr><th class="num">Year</th><th>Quarter</th><th>Month</th><th class="num">Day</th><th>Country</th><th>Manufacturer</th><th>Aircraft</th><th>Operator</th><th class="num">Ground</th><th class="num">Fatalities (air)</th><th class="num">Aboard</th></tr></thead>
+<tbody id="data-body"></tbody></table>
+<p class="empty" id="data-empty" hidden>No rows match. Clear the filters or try a different word.</p></div>
+</div></section>
+
+<section class="block"><div class="wrap">
+<h2>Crashes by decade, filtered by quarter</h2>
+<p>Pick a quarter to see how its crash counts change from decade to decade. The counts come from the full dataset.</p>
+<div class="controls"><label for="decade-quarter">Quarter<select id="decade-quarter"><option value="all">All quarters</option><option>Qtr 1</option><option>Qtr 2</option><option>Qtr 3</option><option>Qtr 4</option></select></label><span class="count" id="decade-note" aria-live="polite"></span></div>
+<div class="chart-box"><canvas id="decade-canvas" role="img" aria-label="Bar chart of recorded crashes per decade for the selected quarter"></canvas></div>
+</div></section>
+
+<section class="block"><div class="wrap">
+<h2>Charts and insights</h2>
+<figure class="chart"><div class="img"><img src="images/crashes-per-year.png" alt="Line chart of recorded airplane crashes per year from 1908 to 2026, rising to a peak in the late 1940s, staying between about 50 and 80 until the 1990s, then falling." loading="lazy"></div><figcaption><h3>Chart 1: Recorded crashes per year</h3><p><strong>Insight.</strong> Recorded crashes rise from a handful a year in the 1910s to a peak of about 88 in the late 1940s, stay mostly between 50 and 80 until the 1990s, and then fall. The 1950s and 1960s have the most records of any decade. The recent drop needs care: the final decade is incomplete and the dataset may not cover all incidents equally.</p></figcaption></figure><figure class="chart"><div class="img"><img src="images/crashes-by-month.png" alt="Bar chart of recorded crashes by month. December is tallest at 498 and April shortest at 351." loading="lazy"></div><figcaption><h3>Chart 2: Recorded crashes by month</h3><p><strong>Insight.</strong> December has the most records (498) and January follows with 472. April has the fewest (351). The chart describes the records in this dataset. It does not show that any month is more dangerous, because the number of flights in each month is not known.</p></figcaption></figure><figure class="chart"><div class="img"><img src="images/top-countries.png" alt="Bar chart of the ten country or region values with the most crashes. Russia is highest with 250, followed by Brazil and Colombia." loading="lazy"></div><figcaption><h3>Chart 3: Top 10 raw country values</h3><p><strong>Insight.</strong> Russia has the most records (250), then Brazil (163) and Colombia (148). The chart also shows 142 records under &ldquo;New&rdquo;, 112 under &ldquo;California&rdquo; and values such as &ldquo;Alaska&rdquo; and &ldquo;South&rdquo;. These are cut-off names or US states, not countries, so this is not yet a reliable country ranking. The country field must be corrected first.</p></figcaption></figure><figure class="chart"><div class="img"><img src="images/decade-quarter-heatmap.png" alt="Heatmap of crash counts by decade and quarter. The brightest cells are the 1940s in Qtr 4 and the 1990s in Qtr 3." loading="lazy"></div><figcaption><h3>Chart 4: Crashes by decade and quarter</h3><p><strong>Insight.</strong> The heaviest cells fall in the middle of the twentieth century. The 1940s peak in Qtr 4 with 188 crashes and the 1990s peak in Qtr 3 with 187. Reading decade and quarter together shows that the busy periods differ from one era to another. The counts are not adjusted for how many flights were operated.</p></figcaption></figure><figure class="chart"><div class="img"><img src="images/aboard-vs-fatalities.png" alt="Scatter plot of people aboard against air fatalities. Most points sit in the lower left, many lie on a rising diagonal, and a few large crashes are outliers." loading="lazy"></div><figcaption><h3>Chart 5: People aboard against air fatalities</h3><p><strong>Insight.</strong> More people aboard generally means more air fatalities. Points on the diagonal are crashes where everyone aboard died, and the row along the bottom holds crashes with no deaths among people aboard. Most records have small numbers and a few very large crashes stand out, the largest with 644 aboard and 583 deaths. Rows with impossible counts must be reviewed before fatality rates are used.</p></figcaption></figure>
+</div></section>
+
+<section class="block"><div class="wrap">
+<h2>Data cleaning</h2>
+<p>The raw file was kept untouched and all work was done on a copy.</p>
+<ul>
+<li>Spaces were trimmed and placeholder values such as question marks and hyphens became missing values.</li>
+<li>Year, Month and Day were combined into one Date column. All 5,052 dates parsed.</li>
+<li>No exact duplicate rows were found.</li>
+<li>New columns: Decade, Fatality_Rate (air deaths divided by people aboard) and Invalid_Count_Flag.</li>
+<li>22 rows are flagged because air deaths exceed people aboard (9 rows) or nobody is recorded aboard (22 rows). They are flagged, not deleted.</li>
+</ul>
+<p class="note">Still to do: standardize operator and manufacturer names, rebuild country values from the location text, and verify the repeated ground-fatality value of 2,750 in two 2001 New York records.</p>
+</div></section>
+
+<section class="block"><div class="wrap">
+<h2>Key findings</h2>
+<ol class="findings">
+<li>The dataset has 5,052 recorded crashes from 1908 to August 2026.</li>
+<li>Records are not spread evenly over time. The 1950s (653) and 1960s (651) have the most.</li>
+<li>December has the most records by month and April has among the fewest.</li>
+<li>The Country/Region field contains cut-off and non-country values, so country comparisons must wait until it is corrected.</li>
+<li>Quarter patterns differ by decade: the 1940s peak in Qtr 4 and the 1990s peak in Qtr 3.</li>
+<li>More people aboard generally goes with more air fatalities, with a few very large outliers.</li>
+<li>Data quality matters: missing values, inconsistent names, invalid counts and a repeated ground-fatality value can change results.</li>
+</ol>
+<p class="note">These are counts of recorded events. They are not crash probabilities or safety rates, which would need flight volumes and consistent coverage over time.</p>
+</div></section>
+
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <p>Global Airplane Crash Analysis and Incident Reporting Platform. MIT Vishwaprayag University, B.Tech CSE (AI &amp; ML), 2026&ndash;2027.</p>
+    <p>Course project for FSD I, DBMS and EDAV. <a href="https://github.com/YOUR-USERNAME/YOUR-REPO">GitHub repository</a></p>
+  </div>
+</footer>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="js/data.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

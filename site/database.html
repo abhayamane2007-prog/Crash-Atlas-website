@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Global Airplane Crash Analysis and Incident Reporting Platform: database design and exploratory data analysis of 5,052 recorded crashes.">
+<title>Database | Global Airplane Crash Analysis</title>
+<script>try{var t=localStorage.getItem("theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="wrap bar">
+    <a class="brand" href="index.html">Crash<span>Atlas</span></a>
+    <nav class="nav" id="site-nav" aria-label="Main navigation"><a href="index.html">Home</a><a href="database.html" aria-current="page">Database</a><a href="analysis.html">Analysis</a><a href="team.html">Team</a></nav>
+    <div class="tools">
+      <button class="icon-btn" id="theme-btn" type="button" aria-pressed="false">Dark mode</button>
+      <button class="icon-btn" id="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+    </div>
+  </div>
+</header>
+<main id="main">
+
+<div class="wrap page-title"><h1 style="font-size:clamp(2.2rem,5vw,3.4rem)">Database</h1>
+<p class="lead">The cleaned crash data is stored in four linked tables, so each aircraft, country and operator is written once and crashes point to them by ID.</p></div>
+
+<section class="block"><div class="wrap">
+<h2>ER diagram</h2>
+<p>Each aircraft can be involved in many crashes, each country can have many crashes, and each operator can run many aircraft that crashed. Every crash event belongs to one aircraft, at most one country and at most one operator.</p>
+<svg class="er" viewBox="0 0 1150 601" role="img" aria-label="Entity relationship diagram. One Aircraft is involved in many Crash_Events. One Country has many Crash_Events through Occurs_In. One Operator has many Crash_Events through Operated_By."><title>ER diagram of the crash database</title><rect class="box" x="440" y="10" width="260" height="93"/><line class="sep" x1="440" y1="40" x2="700" y2="40"/><text class="title" x="570.0" y="31" text-anchor="middle">Aircraft</text><text class="key" x="454" y="56">Aircraft_ID (PK)</text><text class="col" x="454" y="77">Aircraft</text><text class="col" x="454" y="98">Aircraft Manufacturer</text><rect class="box" x="420" y="215" width="300" height="366"/><line class="sep" x1="420" y1="245" x2="720" y2="245"/><text class="title" x="570.0" y="236" text-anchor="middle">Crash_Event</text><text class="key" x="434" y="261">Crash_ID (PK)</text><text class="key" x="434" y="282">Aircraft_ID (FK)</text><text class="key" x="434" y="303">Country_ID (FK)</text><text class="key" x="434" y="324">Operator_ID (FK)</text><text class="col" x="434" y="345">Year</text><text class="col" x="434" y="366">Quarter</text><text class="col" x="434" y="387">Month</text><text class="col" x="434" y="408">Day</text><text class="col" x="434" y="429">Location</text><text class="col" x="434" y="450">Ground</text><text class="col" x="434" y="471">Fatalities (air)</text><text class="col" x="434" y="492">Aboard</text><text class="col" x="434" y="513">Decade</text><text class="col" x="434" y="534">Date</text><text class="col" x="434" y="555">Fatality_Rate</text><text class="col" x="434" y="576">Invalid_Count_Flag</text><rect class="box" x="10" y="370" width="230" height="72"/><line class="sep" x1="10" y1="400" x2="240" y2="400"/><text class="title" x="125.0" y="391" text-anchor="middle">Country</text><text class="key" x="24" y="416">Country_ID (PK)</text><text class="col" x="24" y="437">Country/Region</text><rect class="box" x="900" y="370" width="240" height="72"/><line class="sep" x1="900" y1="400" x2="1140" y2="400"/><text class="title" x="1020.0" y="391" text-anchor="middle">Operator</text><text class="key" x="914" y="416">Operator_ID (PK)</text><text class="col" x="914" y="437">Operator</text><polygon class="rel" points="570,126 640,158 570,190 500,158"/><text class="reln" x="570" y="162" text-anchor="middle">Involved_In</text><polygon class="rel" points="330,369 392,401 330,433 268,401"/><text class="reln" x="330" y="405" text-anchor="middle">Occurs_In</text><polygon class="rel" points="810,369 882,401 810,433 738,401"/><text class="reln" x="810" y="405" text-anchor="middle">Operated_By</text><path class="link" d="M570 104 V126"/><path class="link" d="M570 190 V215"/><path class="link" d="M240 401 H268"/><path class="link" d="M392 401 H420"/><path class="link" d="M720 401 H738"/><path class="link" d="M882 401 H900"/><text class="lab" x="578" y="120">1</text><text class="lab" x="578" y="208">N</text><text class="lab" x="246" y="393">1</text><text class="lab" x="398" y="393">N</text><text class="lab" x="724" y="393">N</text><text class="lab" x="884" y="393">1</text></svg>
+</div></section>
+
+<section class="block"><div class="wrap">
+<h2>Relational schema</h2>
+<div class="table-scroll"><table><caption>Tables, primary keys, foreign keys and other columns</caption>
+<thead><tr><th scope="col">Table</th><th scope="col">Primary key</th><th scope="col">Foreign keys</th><th scope="col">Other columns</th></tr></thead><tbody><tr><th scope="row">AIRCRAFT</th><td class="pk">Aircraft_ID</td><td style="white-space:normal">&mdash;</td><td style="white-space:normal">Aircraft, Aircraft Manufacturer</td></tr><tr><th scope="row">COUNTRY</th><td class="pk">Country_ID</td><td style="white-space:normal">&mdash;</td><td style="white-space:normal">Country/Region</td></tr><tr><th scope="row">OPERATOR</th><td class="pk">Operator_ID</td><td style="white-space:normal">&mdash;</td><td style="white-space:normal">Operator</td></tr><tr><th scope="row">CRASH_EVENT</th><td class="pk">Crash_ID</td><td style="white-space:normal">Aircraft_ID &rarr; AIRCRAFT<br>Country_ID &rarr; COUNTRY<br>Operator_ID &rarr; OPERATOR</td><td style="white-space:normal">Year, Quarter, Month, Day, Location, Ground, Fatalities (air), Aboard, Decade, Date, Fatality_Rate, Invalid_Count_Flag</td></tr></tbody></table></div>
+<p style="margin-top:1rem">The database holds 3,377 rows in AIRCRAFT, 519 in COUNTRY, 2,649 in OPERATOR and 5,037 in CRASH_EVENT. Country_ID is empty for 229 crashes and Operator_ID for 218, because those values were missing in the source and were not guessed.</p>
+</div></section>
+
+<section class="block"><div class="wrap">
+<h2>Sample data</h2>
+<p>Five crash events from the dataset and the aircraft, country and operator rows they point to.</p>
+<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(320px,1fr))"><div class="table-scroll"><table><caption>AIRCRAFT</caption><thead><tr><th>Aircraft_ID</th><th>Aircraft</th><th>Aircraft Manufacturer</th></tr></thead><tbody><tr><td>AE10</td><td>Antonov AN 32BZS</td><td>Antonov</td></tr><tr><td>AE11</td><td>Boeing B 747</td><td>Boeing</td></tr><tr><td>AE12</td><td>de Havilland Canada DHC 6 Twin Otter 100YA</td><td>de Havilland Canada</td></tr><tr><td>AE13</td><td>Airbus A300B4 622RB</td><td>Airbus</td></tr><tr><td>AE14</td><td>Aero Commander 520B5386N</td><td>Aero Commander</td></tr></tbody></table></div><div class="table-scroll"><table><caption>COUNTRY</caption><thead><tr><th>Country_ID</th><th>Country/Region</th></tr></thead><tbody><tr><td>C1</td><td>Afghanistan</td></tr><tr><td>C2</td><td>Aichi</td></tr><tr><td>C3</td><td>Alaska</td></tr></tbody></table></div><div class="table-scroll"><table><caption>OPERATOR</caption><thead><tr><th>Operator_ID</th><th>Operator</th></tr></thead><tbody><tr><td>O9</td><td>(leased) Government U.S.</td></tr><tr><td>O10</td><td>Cargo Air National</td></tr><tr><td>O11</td><td>Airlines Afghan Bakhtar</td></tr><tr><td>O12</td><td>Japan China Airlines (Taiwan)</td></tr><tr><td>O13</td><td>Airlines Cordova</td></tr></tbody></table></div></div>
+<div style="margin-top:1.25rem"><div class="table-scroll"><table><caption>CRASH_EVENT (5 of 5,037 rows)</caption><thead><tr><th>Crash_ID</th><th>Aircraft_ID</th><th>Country_ID</th><th>Operator_ID</th><th class="num">Year</th><th>Quarter</th><th>Month</th><th class="num">Day</th><th>Location</th><th class="num">Ground</th><th class="num">Fatalities (air)</th><th class="num">Aboard</th><th class="num">Decade</th><th>Date</th><th class="num">Fatality_Rate</th><th>Invalid_Count_Flag</th></tr></thead><tbody><tr><td>CE11</td><td>AE10</td><td>C1</td><td>O9</td><td class="num">2006</td><td>Qtr 2</td><td>April</td><td class="num">24</td><td>Lashkar Gah Afghanistan</td><td class="num">3</td><td class="num">2</td><td class="num">16</td><td class="num">2000</td><td>2006-04-24</td><td class="num">12.5</td><td>FALSE</td></tr><tr><td>CE12</td><td>AE11</td><td>C1</td><td>O10</td><td class="num">2013</td><td>Qtr 2</td><td>April</td><td class="num">29</td><td>Bagram Air Base Afghanistan</td><td class="num">0</td><td class="num">7</td><td class="num">7</td><td class="num">2010</td><td>2013-04-29</td><td class="num">100.0</td><td>FALSE</td></tr><tr><td>CE13</td><td>AE12</td><td>C1</td><td>O11</td><td class="num">1973</td><td>Qtr 2</td><td>April</td><td class="num">18</td><td>Bamiyan Afghanistan</td><td class="num">0</td><td class="num">4</td><td class="num">19</td><td class="num">1970</td><td>1973-04-18</td><td class="num">21.05</td><td>FALSE</td></tr><tr><td>CE14</td><td>AE13</td><td>C2</td><td>O12</td><td class="num">1994</td><td>Qtr 2</td><td>April</td><td class="num">26</td><td>Near Komaki Aichi</td><td class="num">0</td><td class="num">264</td><td class="num">271</td><td class="num">1990</td><td>1994-04-26</td><td class="num">97.42</td><td>FALSE</td></tr><tr><td>CE15</td><td>AE14</td><td>C3</td><td>O13</td><td class="num">1956</td><td>Qtr 2</td><td>April</td><td class="num">9</td><td>Skilak Lake Alaska</td><td class="num">0</td><td class="num">6</td><td class="num">6</td><td class="num">1950</td><td>1956-04-09</td><td class="num">100.0</td><td>FALSE</td></tr></tbody></table></div></div>
+</div></section>
+
+<section class="block"><div class="wrap">
+<h2>SQL queries</h2>
+<p>Nine queries with their output. Long outputs show the first rows only, and queries without ORDER BY may list rows in a different order on another server.</p>
+<p><button class="btn" id="toggle-all" type="button" data-state="closed">Show all outputs</button></p>
+<article class="query">
+  <header><h3>Query 1: Crashes with their aircraft and manufacturer</h3><div class="actions"><button class="btn ghost small copy-sql" type="button">Copy SQL</button><button class="btn small toggle-out" type="button" aria-expanded="false">Show output</button></div></header>
+  <pre><code>SELECT
+    C.Crash_ID,
+    A.Aircraft,
+    A.`Aircraft Manufacturer`
+FROM CRASH_EVENT C
+JOIN AIRCRAFT A
+ON C.Aircraft_ID = A.Aircraft_ID
+LIMIT 10;</code></pre>
+  <div class="out" hidden><div class="table-scroll"><table><caption>Output of query 1 (10 rows shown)</caption><thead><tr><th>Crash_ID</th><th>Aircraft</th><th>Aircraft Manufacturer</th></tr></thead><tbody><tr><td>CE1</td><td>de Havilland Canada DHC 6 Twin Otter 100VH</td><td>de Havilland Canada</td></tr><tr><td>CE2</td><td>Douglas DC 3VT</td><td>Douglas</td></tr><tr><td>CE3</td><td>Vickers Vanguard 952G AXOP</td><td>Vickers Vanguard</td></tr><tr><td>CE4</td><td>Antonov AN 8TL</td><td>Antonov</td></tr><tr><td>CE5</td><td>Douglas C 47A FZ559</td><td>Douglas</td></tr><tr><td>CE7</td><td>Douglas DC 7 / F</td><td>Douglas</td></tr><tr><td>CE11</td><td>Antonov AN 32BZS</td><td>Antonov</td></tr><tr><td>CE12</td><td>Boeing B 747</td><td>Boeing</td></tr><tr><td>CE13</td><td>de Havilland Canada DHC 6 Twin Otter 100YA</td><td>de Havilland Canada</td></tr><tr><td>CE14</td><td>Airbus A300B4 622RB</td><td>Airbus</td></tr></tbody></table></div></div>
+</article><article class="query">
+  <header><h3>Query 2: Number of rows for each Aircraft_ID</h3><div class="actions"><button class="btn ghost small copy-sql" type="button">Copy SQL</button><button class="btn small toggle-out" type="button" aria-expanded="false">Show output</button></div></header>
+  <pre><code>SELECT Aircraft_ID, COUNT(*) AS Total
+FROM AIRCRAFT
+GROUP BY Aircraft_ID;</code></pre>
+  <div class="out" hidden><div class="table-scroll"><table><caption>Output of query 2 (10 rows shown)</caption><thead><tr><th>Aircraft_ID</th><th class="num">Total</th></tr></thead><tbody><tr><td>AE1</td><td class="num">1</td></tr><tr><td>AE10</td><td class="num">1</td></tr><tr><td>AE100</td><td class="num">1</td></tr><tr><td>AE1000</td><td class="num">1</td></tr><tr><td>AE1001</td><td class="num">1</td></tr><tr><td>AE1002</td><td class="num">1</td></tr><tr><td>AE1003</td><td class="num">1</td></tr><tr><td>AE1004</td><td class="num">1</td></tr><tr><td>AE1005</td><td class="num">1</td></tr><tr><td>AE1006</td><td class="num">1</td></tr></tbody></table></div></div>
+</article><article class="query">
+  <header><h3>Query 3: Number of crashes in each year</h3><div class="actions"><button class="btn ghost small copy-sql" type="button">Copy SQL</button><button class="btn small toggle-out" type="button" aria-expanded="false">Show output</button></div></header>
+  <pre><code>SELECT Year, COUNT(*) AS Total_Crashes
+FROM CRASH_EVENT
+GROUP BY Year
+ORDER BY Year;</code></pre>
+  <div class="out" hidden><div class="table-scroll" style="max-height:360px;overflow-y:auto"><table><caption>Output of query 3 (115 rows shown)</caption><thead><tr><th class="num">Year</th><th class="num">Total_Crashes</th></tr></thead><tbody><tr><td class="num">1908</td><td class="num">1</td></tr><tr><td class="num">1912</td><td class="num">1</td></tr><tr><td class="num">1913</td><td class="num">3</td></tr><tr><td class="num">1915</td><td class="num">2</td></tr><tr><td class="num">1916</td><td class="num">5</td></tr><tr><td class="num">1917</td><td class="num">6</td></tr><tr><td class="num">1918</td><td class="num">4</td></tr><tr><td class="num">1919</td><td class="num">9</td></tr><tr><td class="num">1920</td><td class="num">17</td></tr><tr><td class="num">1921</td><td class="num">12</td></tr><tr><td class="num">1922</td><td class="num">11</td></tr><tr><td class="num">1923</td><td class="num">13</td></tr><tr><td class="num">1924</td><td class="num">7</td></tr><tr><td class="num">1925</td><td class="num">11</td></tr><tr><td class="num">1926</td><td class="num">13</td></tr><tr><td class="num">1927</td><td class="num">20</td></tr><tr><td class="num">1928</td><td class="num">35</td></tr><tr><td class="num">1929</td><td class="num">38</td></tr><tr><td class="num">1930</td><td class="num">26</td></tr><tr><td class="num">1931</td><td class="num">33</td></tr><tr><td class="num">1932</td><td class="num">28</td></tr><tr><td class="num">1933</td><td class="num">27</td></tr><tr><td class="num">1934</td><td class="num">30</td></tr><tr><td class="num">1935</td><td class="num">41</td></tr><tr><td class="num">1936</td><td class="num">50</td></tr><tr><td class="num">1937</td><td class="num">35</td></tr><tr><td class="num">1938</td><td class="num">56</td></tr><tr><td class="num">1939</td><td class="num">30</td></tr><tr><td class="num">1940</td><td class="num">25</td></tr><tr><td class="num">1941</td><td class="num">27</td></tr><tr><td class="num">1942</td><td class="num">37</td></tr><tr><td class="num">1943</td><td class="num">44</td></tr><tr><td class="num">1944</td><td class="num">54</td></tr><tr><td class="num">1945</td><td class="num">75</td></tr><tr><td class="num">1946</td><td class="num">87</td></tr><tr><td class="num">1947</td><td class="num">81</td></tr><tr><td class="num">1948</td><td class="num">78</td></tr><tr><td class="num">1949</td><td class="num">66</td></tr><tr><td class="num">1950</td><td class="num">71</td></tr><tr><td class="num">1951</td><td class="num">75</td></tr><tr><td class="num">1952</td><td class="num">65</td></tr><tr><td class="num">1953</td><td class="num">70</td></tr><tr><td class="num">1954</td><td class="num">61</td></tr><tr><td class="num">1955</td><td class="num">57</td></tr><tr><td class="num">1956</td><td class="num">53</td></tr><tr><td class="num">1957</td><td class="num">66</td></tr><tr><td class="num">1958</td><td class="num">69</td></tr><tr><td class="num">1959</td><td class="num">66</td></tr><tr><td class="num">1960</td><td class="num">70</td></tr><tr><td class="num">1961</td><td class="num">60</td></tr><tr><td class="num">1962</td><td class="num">79</td></tr><tr><td class="num">1963</td><td class="num">63</td></tr><tr><td class="num">1964</td><td class="num">59</td></tr><tr><td class="num">1965</td><td class="num">64</td></tr><tr><td class="num">1966</td><td class="num">60</td></tr><tr><td class="num">1967</td><td class="num">62</td></tr><tr><td class="num">1968</td><td class="num">64</td></tr><tr><td class="num">1969</td><td class="num">69</td></tr><tr><td class="num">1970</td><td class="num">72</td></tr><tr><td class="num">1971</td><td class="num">58</td></tr><tr><td class="num">1972</td><td class="num">77</td></tr><tr><td class="num">1973</td><td class="num">64</td></tr><tr><td class="num">1974</td><td class="num">58</td></tr><tr><td class="num">1975</td><td class="num">51</td></tr><tr><td class="num">1976</td><td class="num">57</td></tr><tr><td class="num">1977</td><td class="num">62</td></tr><tr><td class="num">1978</td><td class="num">51</td></tr><tr><td class="num">1979</td><td class="num">60</td></tr><tr><td class="num">1980</td><td class="num">45</td></tr><tr><td class="num">1981</td><td class="num">50</td></tr><tr><td class="num">1982</td><td class="num">54</td></tr><tr><td class="num">1983</td><td class="num">48</td></tr><tr><td class="num">1984</td><td class="num">48</td></tr><tr><td class="num">1985</td><td class="num">56</td></tr><tr><td class="num">1986</td><td class="num">51</td></tr><tr><td class="num">1987</td><td class="num">54</td></tr><tr><td class="num">1988</td><td class="num">64</td></tr><tr><td class="num">1989</td><td class="num">83</td></tr><tr><td class="num">1990</td><td class="num">61</td></tr><tr><td class="num">1991</td><td class="num">69</td></tr><tr><td class="num">1992</td><td class="num">67</td></tr><tr><td class="num">1993</td><td class="num">56</td></tr><tr><td class="num">1994</td><td class="num">72</td></tr><tr><td class="num">1995</td><td class="num">61</td></tr><tr><td class="num">1996</td><td class="num">68</td></tr><tr><td class="num">1997</td><td class="num">56</td></tr><tr><td class="num">1998</td><td class="num">59</td></tr><tr><td class="num">1999</td><td class="num">62</td></tr><tr><td class="num">2000</td><td class="num">63</td></tr><tr><td class="num">2001</td><td class="num">57</td></tr><tr><td class="num">2002</td><td class="num">55</td></tr><tr><td class="num">2003</td><td class="num">62</td></tr><tr><td class="num">2004</td><td class="num">46</td></tr><tr><td class="num">2005</td><td class="num">45</td></tr><tr><td class="num">2006</td><td class="num">38</td></tr><tr><td class="num">2007</td><td class="num">43</td></tr><tr><td class="num">2008</td><td class="num">51</td></tr><tr><td class="num">2009</td><td class="num">45</td></tr><tr><td class="num">2010</td><td class="num">40</td></tr><tr><td class="num">2011</td><td class="num">35</td></tr><tr><td class="num">2012</td><td class="num">26</td></tr><tr><td class="num">2013</td><td class="num">25</td></tr><tr><td class="num">2014</td><td class="num">23</td></tr><tr><td class="num">2015</td><td class="num">18</td></tr><tr><td class="num">2016</td><td class="num">23</td></tr><tr><td class="num">2017</td><td class="num">15</td></tr><tr><td class="num">2018</td><td class="num">19</td></tr><tr><td class="num">2019</td><td class="num">13</td></tr><tr><td class="num">2020</td><td class="num">8</td></tr><tr><td class="num">2021</td><td class="num">9</td></tr><tr><td class="num">2022</td><td class="num">6</td></tr><tr><td class="num">2023</td><td class="num">2</td></tr><tr><td class="num">2024</td><td class="num">13</td></tr><tr><td class="num">2025</td><td class="num">13</td></tr><tr><td class="num">2026</td><td class="num">9</td></tr></tbody></table></div></div>
+</article><article class="query">
+  <header><h3>Query 4: Crashes with their operator and year</h3><div class="actions"><button class="btn ghost small copy-sql" type="button">Copy SQL</button><button class="btn small toggle-out" type="button" aria-expanded="false">Show output</button></div></header>
+  <pre><code>SELECT
+    C.Crash_ID,
+    O.Operator,
+    C.Year
+FROM CRASH_EVENT C
+JOIN OPERATOR O
+ON C.Operator_ID = O.Operator_ID
+LIMIT 10;</code></pre>
+  <div class="out" hidden><div class="table-scroll"><table><caption>Output of query 4 (10 rows shown)</caption><thead><tr><th>Crash_ID</th><th>Operator</th><th class="num">Year</th></tr></thead><tbody><tr><td>CE1</td><td>Airlines Australia GuineaTrans New</td><td class="num">1970</td></tr><tr><td>CE2</td><td>Airways IndiaDeccan</td><td class="num">1952</td></tr><tr><td>CE3</td><td>(UK) Airlines International SwitzerlandInvicta</td><td class="num">1973</td></tr><tr><td>CE4</td><td>Airlines Centrafricain</td><td class="num">2000</td></tr><tr><td>CE5</td><td>Force Air Royal</td><td class="num">1946</td></tr><tr><td>CE6</td><td>Force Air Thai Royal</td><td class="num">1960</td></tr><tr><td>CE7</td><td>Nevada Vegas Las of SW miles United Air Lines / Military - U.S. Air Force</td><td class="num">1958</td></tr><tr><td>CE8</td><td>Force Air Republican Afghan - Military</td><td class="num">1997</td></tr><tr><td>CE9</td><td>Force Air Republican Afghan - Military</td><td class="num">1988</td></tr><tr><td>CE10</td><td>Force Air Republican Afghan - Military</td><td class="num">1993</td></tr></tbody></table></div></div>
+</article><article class="query">
+  <header><h3>Query 5: Total number of crash records</h3><div class="actions"><button class="btn ghost small copy-sql" type="button">Copy SQL</button><button class="btn small toggle-out" type="button" aria-expanded="false">Show output</button></div></header>
+  <pre><code>SELECT COUNT(*) AS Total_Crashes
+FROM CRASH_EVENT;</code></pre>
+  <div class="out" hidden><div class="table-scroll"><table><caption>Output of query 5 (1 row shown)</caption><thead><tr><th class="num">Total_Crashes</th></tr></thead><tbody><tr><td class="num">5,037</td></tr></tbody></table></div></div>
+</article><article class="query">
+  <header><h3>Query 6: Months with the most crashes</h3><div class="actions"><button class="btn ghost small copy-sql" type="button">Copy SQL</button><button class="btn small toggle-out" type="button" aria-expanded="false">Show output</button></div></header>
+  <pre><code>SELECT Month, COUNT(*) AS Total_Crashes
+FROM CRASH_EVENT
+GROUP BY Month
+ORDER BY Total_Crashes DESC
+LIMIT 5;</code></pre>
+  <div class="out" hidden><div class="table-scroll"><table><caption>Output of query 6 (5 rows shown)</caption><thead><tr><th>Month</th><th class="num">Total_Crashes</th></tr></thead><tbody><tr><td>December</td><td class="num">496</td></tr><tr><td>January</td><td class="num">470</td></tr><tr><td>August</td><td class="num">454</td></tr><tr><td>September</td><td class="num">449</td></tr><tr><td>November</td><td class="num">443</td></tr></tbody></table></div></div>
+</article><article class="query">
+  <header><h3>Query 7: Manufacturers involved in the most crashes</h3><div class="actions"><button class="btn ghost small copy-sql" type="button">Copy SQL</button><button class="btn small toggle-out" type="button" aria-expanded="false">Show output</button></div></header>
+  <pre><code>SELECT A.`Aircraft Manufacturer`, COUNT(*) AS Total_Crashes
+FROM CRASH_EVENT C
+JOIN AIRCRAFT A
+ON C.Aircraft_ID = A.Aircraft_ID
+GROUP BY A.`Aircraft Manufacturer`
+ORDER BY Total_Crashes DESC
+LIMIT 5;</code></pre>
+  <div class="out" hidden><div class="table-scroll"><table><caption>Output of query 7 (5 rows shown)</caption><thead><tr><th>Aircraft Manufacturer</th><th class="num">Total_Crashes</th></tr></thead><tbody><tr><td>Douglas</td><td class="num">950</td></tr><tr><td>Boeing</td><td class="num">384</td></tr><tr><td>Antonov</td><td class="num">251</td></tr><tr><td>Lockheed</td><td class="num">207</td></tr><tr><td>de Havilland Canada</td><td class="num">159</td></tr></tbody></table></div></div>
+</article><article class="query">
+  <header><h3>Query 8: Countries and regions with the most crashes</h3><div class="actions"><button class="btn ghost small copy-sql" type="button">Copy SQL</button><button class="btn small toggle-out" type="button" aria-expanded="false">Show output</button></div></header>
+  <pre><code>SELECT Co.`Country/Region`, COUNT(*) AS Total_Crashes
+FROM CRASH_EVENT C
+JOIN COUNTRY Co
+ON C.Country_ID = Co.Country_ID
+GROUP BY Co.`Country/Region`
+ORDER BY Total_Crashes DESC
+LIMIT 5;</code></pre>
+  <div class="out" hidden><div class="table-scroll"><table><caption>Output of query 8 (5 rows shown)</caption><thead><tr><th>Country/Region</th><th class="num">Total_Crashes</th></tr></thead><tbody><tr><td>Russia</td><td class="num">250</td></tr><tr><td>Brazil</td><td class="num">163</td></tr><tr><td>Colombia</td><td class="num">148</td></tr><tr><td>New</td><td class="num">142</td></tr><tr><td>California</td><td class="num">112</td></tr></tbody></table></div></div>
+</article><article class="query">
+  <header><h3>Query 9: Rows flagged for invalid people counts</h3><div class="actions"><button class="btn ghost small copy-sql" type="button">Copy SQL</button><button class="btn small toggle-out" type="button" aria-expanded="false">Show output</button></div></header>
+  <pre><code>SELECT COUNT(*) AS Flagged_Rows
+FROM CRASH_EVENT
+WHERE Invalid_Count_Flag = TRUE;</code></pre>
+  <div class="out" hidden><div class="table-scroll"><table><caption>Output of query 9 (1 row shown)</caption><thead><tr><th class="num">Flagged_Rows</th></tr></thead><tbody><tr><td class="num">22</td></tr></tbody></table></div></div>
+</article>
+</div></section>
+
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <p>Global Airplane Crash Analysis and Incident Reporting Platform. MIT Vishwaprayag University, B.Tech CSE (AI &amp; ML), 2026&ndash;2027.</p>
+    <p>Course project for FSD I, DBMS and EDAV. <a href="https://github.com/YOUR-USERNAME/YOUR-REPO">GitHub repository</a></p>
+  </div>
+</footer>
+
+<script src="js/main.js"></script>
+</body>
+</html>
