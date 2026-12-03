@@ -23,29 +23,74 @@
     menuBtn.setAttribute("aria-expanded", String(open));
   });
 
-  // 3. Search + filter on the project data table (Analysis page)
+  // 3. Live MySQL records + search/filter (Analysis page)
   const tbody = document.getElementById("data-body");
-  if (tbody && typeof crashRows !== "undefined") {
-    const search = document.getElementById("data-search"), qSel = document.getElementById("data-quarter");
-    const countEl = document.getElementById("data-count"), resetBtn = document.getElementById("data-reset");
+  if (tbody) {
+    const search = document.getElementById("data-search");
+    const qSel = document.getElementById("data-quarter");
+    const countEl = document.getElementById("data-count");
+    const resetBtn = document.getElementById("data-reset");
+    const emptyEl = document.getElementById("data-empty");
     const LIMIT = 50;
-    const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-    const haystack = crashRows.map(r => r.join(" ").toLowerCase());
-    function render() {
-      const term = search.value.trim().toLowerCase(), q = qSel.value;
-      const hits = [];
-      for (let i = 0; i < crashRows.length; i++) {
-        if ((q === "all" || crashRows[i][1] === q) && (!term || haystack[i].includes(term))) hits.push(crashRows[i]);
-      }
-      const num = new Set([0, 3, 8, 9, 10]);
-      tbody.innerHTML = hits.slice(0, LIMIT).map(r => "<tr>" + r.map((c, i) => `<td${num.has(i) ? ' class="num"' : ""}>${esc(c)}</td>`).join("") + "</tr>").join("");
-      countEl.textContent = `${hits.length.toLocaleString()} matching rows of ${crashRows.length.toLocaleString()}` + (hits.length > LIMIT ? `, showing the first ${LIMIT}` : "");
-      document.getElementById("data-empty").hidden = hits.length > 0;
+    const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+    let liveRows = [];
+
+    function renderLiveRows() {
+      const term = search.value.trim().toLowerCase();
+      const quarter = qSel.value;
+      const hits = liveRows.filter(r => {
+        const values = [
+          r.Year, r.Quarter, r.Month, r.Day, r["Country/Region"],
+          r["Aircraft Manufacturer"], r.Aircraft, r.Operator,
+          r.Ground, r["Fatalities (air)"], r.Aboard
+        ];
+        return (quarter === "all" || r.Quarter === quarter) &&
+          (!term || values.join(" ").toLowerCase().includes(term));
+      });
+
+      tbody.innerHTML = hits.slice(0, LIMIT).map(r => {
+        const values = [
+          r.Year, r.Quarter, r.Month, r.Day, r["Country/Region"],
+          r["Aircraft Manufacturer"], r.Aircraft, r.Operator,
+          r.Ground, r["Fatalities (air)"], r.Aboard
+        ];
+        return "<tr>" + values.map((v, i) =>
+          `<td${[0,3,8,9,10].includes(i) ? ' class="num"' : ""}>${esc(v)}</td>`
+        ).join("") + "</tr>";
+      }).join("");
+
+      countEl.textContent = `${hits.length.toLocaleString()} matching rows of ${liveRows.length.toLocaleString()}` +
+        (hits.length > LIMIT ? `, showing the first ${LIMIT}` : "");
+      emptyEl.hidden = hits.length > 0;
     }
-    search.addEventListener("input", render);
-    qSel.addEventListener("change", render);
-    resetBtn.addEventListener("click", () => { search.value = ""; qSel.value = "all"; render(); });
-    render();
+
+    async function loadLiveRows() {
+      countEl.textContent = "Loading live records from MySQL…";
+      try {
+        const response = await fetch("/api/crashes");
+        if (!response.ok) throw new Error(`API returned HTTP ${response.status}`);
+        const result = await response.json();
+        if (!result.success || !Array.isArray(result.data)) {
+          throw new Error(result.message || "Unexpected API response");
+        }
+        liveRows = result.data;
+        renderLiveRows();
+      } catch (error) {
+        console.error("Could not load live crash records:", error);
+        countEl.textContent = "Could not load live records. Open this site through the Express server at http://localhost:3000.";
+        emptyEl.hidden = false;
+        emptyEl.textContent = "Database records could not be loaded. Make sure the Node.js server is running.";
+      }
+    }
+
+    search.addEventListener("input", renderLiveRows);
+    qSel.addEventListener("change", renderLiveRows);
+    resetBtn.addEventListener("click", () => {
+      search.value = "";
+      qSel.value = "all";
+      renderLiveRows();
+    });
+    loadLiveRows();
   }
 
   // 4. Interactive decade chart (Analysis page) — uses the project's decade x quarter counts

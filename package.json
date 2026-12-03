@@ -1,0 +1,26 @@
+{
+  "name": "crash-atlas-site",
+  "version": "1.0.0",
+  "description": "FSD I integrated project (with DBMS and EDAV), MIT Vishwaprayag University, B.Tech CSE (AI & ML), 2026-2027.",
+  "main": "index.js",
+  "scripts": {
+  "start": "node server.js"
+},
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/abhayamane2007-prog/Crash-Atlas-website.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/abhayamane2007-prog/Crash-Atlas-website/issues"
+  },
+  "homepage": "https://github.com/abhayamane2007-prog/Crash-Atlas-website#readme",
+  "dependencies": {
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "mysql2": "^3.26.0"
+  }
+}
